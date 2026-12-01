@@ -32,7 +32,11 @@ interface guest {
     phone: string,
     ticketType: string
 }
-
+function Error(error:string){
+return(
+    <p>{error}</p>
+);
+}
 function Guest(guest: guest) {
     let ticket = "";
     if (guest.ticketType == "standard") {
@@ -82,50 +86,119 @@ function Guest(guest: guest) {
     );
 }
 function App() {
-    const [formData,setFormData] = useState({
-        name:"",
-        email:"",
-        phoneNo:"+48",
-        ticketType:""
+    const [formData, setFormData] = useState({
+        name: "",
+        email: "",
+        phoneNo: "",
+        ticketType: ""
     });
-    const [guests,setGuests] = useState(initialGuests);
-    const [errors,setErrors] = useState([]);
-    function HandleChange(event){
-        const {id,value} = event.target;
-        setFormData(prev=>({ ...prev, [id]:value}));
+    const [guests, setGuests] = useState(initialGuests);
+    const [errors, setErrors] = useState([]);
+    const [filter,setFilter] = useState("");
+    function HandleChange(event) {
+        const { id, value } = event.target;
+        setFormData(prev => ({ ...prev, [id]: value }));
     }
-    function HandleSubmit(event){
+    function HandleSubmit(event) {
         event.preventDefault();
         const guestsCopy = [...guests];
         const formErrors = [];
-        if(formData.name.trim().length <= 0){
-            formErrors.push("Niepoprawne imię i nazwisko");
-        }
-        if(formData.name.trim().length > 3){
-            formErrors.push("Niepoprawne imię i nazwisko");
-        }
+        console.log(formData);
         let name = formData.name.trim().split(" ");
-        if(name.length < 2){
+        if (formData.name.trim().length <= 0) {
+            formErrors.push("Niepoprawne imię i nazwisko");
+        }
+        else if (formData.name.trim().length < 3) {
+            formErrors.push("Niepoprawne imię i nazwisko");
+        }
+        else if (name.length < 2) {
             formErrors.push("Niepoprawne imię i nazwisko");
 
         }
-        else if(name[0][0] == name[0][0].toLowerCase() || name[1][0] == name[1][0].toLowerCase()){
+        else if (name[0][0] == name[0][0].toLowerCase() || name[1][0] == name[1][0].toLowerCase()) {
             formErrors.push("Niepoprawne imię i nazwisko");
         }
-        if(formData.phoneNo.trim().replaceAll(" ","").length != 9 && (formData.phoneNo.trim().replaceAll(" ","").length != 12 && formData.phoneNo[0] != "+")){
+        if (formData.phoneNo.trim().replaceAll(" ", "").length != 9 && (formData.phoneNo.trim().replaceAll(" ", "").length != 12 && formData.phoneNo[0] != "+")) {
             formErrors.push("Niepoprawny numer telefonu");
         }
-        if(formData.ticketType == ""){
+        if (formData.ticketType == "") {
             formErrors.push("Nie wybrano biletu");
         }
-        const guest = {id:guests[guests.length-1].id+1,
-        name:formData.name,
-        email:formData.email,
-        phone:formData.phoneNo,
-        ticketType:formData.ticketType
-        };
-        guestsCopy.push(guest);
-        setGuests(guestsCopy);
+        setErrors(formErrors);
+        if (formErrors.length <= 0 && guests.length < 10) {
+            const guest = {
+                id: guests[guests.length - 1].id + 1,
+                name: formData.name,
+                email: formData.email,
+                phone: formData.phoneNo,
+                ticketType: formData.ticketType
+            };
+            guestsCopy.push(guest);
+            setGuests(guestsCopy);
+            //setFormData({name: "",email: "",phoneNo: "",ticketType: ""});
+        }
+    }
+    let form = "";
+    if(guests.length < 10){
+        form =                             <form>
+
+                                <div className="mb-3">
+                                    <label className="form-label" htmlFor='name'>
+                                        Imię i nazwisko
+                                    </label><br />
+                                    <input type="text" id="name" onChange={HandleChange} value={formData.name} /><br />
+                                    <label className="form-label" htmlFor='email'>
+                                        Adres e-mail
+                                    </label><br />
+                                    <input
+                                        type="text"
+                                        className="form-control is-invalid"
+                                        onChange={HandleChange}
+                                        id="email" value={formData.email} />
+                                    <label className="form-label" htmlFor='phoneNo'>
+                                        Numer Telefonu
+                                    </label><br />
+                                    <input type="tel" id="phoneNo" onChange={HandleChange} value={formData.phoneNo} /><br />
+                                    <label className='form-label' htmlFor='ticketType'>Typ biletu</label>
+                                    <select id='ticketType' onChange={HandleChange} value={formData.ticketType}>
+                                        <option>
+
+                                        </option>
+                                        <option value="Standard">Standard</option>
+                                        <option value="Student">Student</option>
+                                        <option value="VIP">VIP</option>
+                                        <option value="Premium">Premium</option>
+                                        <option value="Speaker">Speaker</option>
+                                    </select>
+                                    <div className="invalid-feedback">
+                                         {errors.map(Error)}
+                                    </div>
+                                </div>
+
+
+                                {/* TODO: Registration form */}
+
+                                <button
+                                    type="submit"
+                                    className="btn btn-primary w-100"
+                                    onClick={HandleSubmit}
+                                >
+                                    Dodaj uczestnika
+                                </button>
+
+                            </form>
+
+    }
+    else{
+        form = <p>Przepraszamy, wszystkie miejsca zostały już zajęte!</p>
+    }
+    function HandeFilterChange(event){
+        const { value } = event.target;
+        setFilter(value);
+    }
+    let filteredGuests = [...guests];
+    if(filter != ""){
+         filteredGuests = guests.filter(guest=> guest.name.search(filter));
     }
     return (
         <>
@@ -159,7 +232,7 @@ function App() {
                                 Zarejestrowani uczestnicy
                             </div>
                             <div className="display-6 fw-bold">
-                                3 <span className="fs-6 text-secondary">/ 10</span>
+{guests.length} <span className="fs-6 text-secondary">/ 10</span>
                             </div>
                         </div>
                     </div>
@@ -170,7 +243,7 @@ function App() {
                                 Wolne miejsca
                             </div>
                             <div className="display-6 fw-bold text-success">
-                                7
+                                {10-guests.length}
                             </div>
                         </div>
                     </div>
@@ -190,60 +263,13 @@ function App() {
                 </div>
 
                 <div className="row g-4">
-                    <input type="text" id="name" />
+                    <input type="text" id="name" onChange={HandeFilterChange} value={filter}/>
                     <div className="col-lg-4">
                         <section className="card shadow-sm p-4">
                             <h2 className="h5 fw-bold mb-3">
                                 Dodaj uczestnika
                             </h2>
-
-                            <form>
-
-                                <div className="mb-3">
-                                    <label className="form-label" htmlFor='name'>
-                                        Imię i nazwisko
-                                    </label><br />
-                                    <input type="text" id="name" onChange={HandleChange} value={formData.name}/><br/>
-                                    <label className="form-label" htmlFor='email'>
-                                        Adres e-mail
-                                    </label><br />
-                                    <input
-                                        type="text"
-                                        className="form-control is-invalid"
-                                        onChange={HandleChange}
-                                        id="email" value={formData.email}/>
-                                    <label className="form-label" htmlFor='phoneNo'>
-                                        Numer Telefonu
-                                    </label><br />
-                                    <input type="tel" id="phoneNo" onChange={HandleChange} value={formData.phoneNo}/><br/>
-                                    <label className='form-label' htmlFor='ticketType'>Typ biletu</label>
-                                    <select id='ticketType' onChange={HandleChange} value={formData.ticketType}>
-                                        <option>
-                                            
-                                        </option>
-                                        <option value="Standard">Standard</option>
-                                        <option value="Student">Student</option>
-                                        <option value="VIP">VIP</option>
-                                        <option value="Premium">Premium</option>
-                                        <option value="Speaker">Speaker</option>
-                                    </select>
-                                    <div className="invalid-feedback">
-                                        Podaj poprawne imię i nazwisko.
-                                    </div>
-                                </div>
-
-
-                                {/* TODO: Registration form */}
-
-                                <button
-                                    type="submit"
-                                    className="btn btn-primary w-100"
-                                    onClick={HandleSubmit}
-                                >
-                                    Dodaj uczestnika
-                                </button>
-
-                            </form>
+                            {form}
                         </section>
                     </div>
 
@@ -261,7 +287,7 @@ function App() {
                                 </h2>
 
                                 <span className="badge bg-primary">
-                                    3 uczestników
+{guests.length} uczestników
                                 </span>
 
                             </div>
@@ -294,7 +320,7 @@ function App() {
 
                             {/* <!-- GUEST ITEMS --> */}
                             <div className="list-group list-group-flush">
-                                {guests.map(Guest)}
+                                {filteredGuests.map(Guest)}
                             </div>
 
 
